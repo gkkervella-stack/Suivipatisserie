@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi Patisserie Vfinal</title>
+
+<!-- Chart.js & html2canvas -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<!-- Styles -->
+<style>
+:root{--accent:#ff7a33;--dark:#1f3b58;--muted:#666;}
+body{font-family:system-ui, Arial, sans-serif;margin:0;background:#fffaf7;color:#222;padding:12px;}
+h1{text-align:center;margin:6px 0 18px;color:#333;}
+section{background:white;border-radius:8px;padding:12px;margin:12px auto;max-width:1100px;box-shadow:0 1px 5px rgba(0,0,0,0.04);}
+.row,.form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+input[type=text],input[type=number],select,input[type=date],input[type=month]{padding:8px;border:1px solid #ccc;border-radius:6px;min-width:120px;}
+button{padding:8px 12px;border-radius:6px;border:none;background:var(--accent);color:#fff;font-weight:600;}
+button.secondary{background:var(--muted);}
+button.primary{background:var(--dark);}
+#dessertsTable{width:100%;border-collapse:collapse;margin-top:10px;}
+#dessertsTable th,#dessertsTable td{border:1px solid #e0d9d1;padding:8px;text-align:center;vertical-align:middle;}
+#dessertsTable thead{background:#fff0e6;}
+.cell-nom[contenteditable="true"],.cell-produits[contenteditable="true"],.cell-ventes[contenteditable="true"]{outline:none;min-width:60px;}
+img{max-width:60px;max-height:60px;border-radius:6px;object-fit:cover;cursor:pointer;}
+.msg-hidden{color:green;margin-left:12px;display:inline-block;opacity:0;transition:opacity .3s;}
+.save-msg{color:green;font-weight:700;margin-top:8px;}
+.cumul-row td{background:#fff7ee;font-weight:700;}
+#menuContainer{max-height:420px;overflow:auto;padding:6px;border:1px dashed #e6d8cf;margin-top:10px;background:#fffaf6;}
+#bilanArea{margin-top:8px;}
+@media(max-width:700px){.row,.form-row{flex-direction:column;align-items:stretch;}input,select,button{width:100%;}img{max-width:48px;max-height:48px;}}
+</style>
+</head>
+<body>
+
+<h1>Suivi Patisserie</h1>
+
+<!-- Import / Export -->
+<section class="actions">
+  <input id="importFile" type="file" accept=".json" style="display:none">
+  <button id="btnImport">Importer JSON</button>
+  <button id="btnExport">Exporter (JSON/CSV)</button>
+  <span id="msgTop" class="msg-hidden"></span>
+</section>
+
+<!-- Saisie journaliere -->
+<section class="jour">
+  <div class="row">
+    <label>Date: <input id="date" type="date"></label>
+    <label>Total couverts: <input id="totalCouverts" type="number" min="0" value="0"></label>
+  </div>
+
+  <h3>Ajouter un dessert</h3>
+  <div class="form-row">
+    <input id="dessertNom" type="text" placeholder="Nom du dessert">
+    <select id="dessertType">
+      <option value="Tarte">Tarte</option>
+      <option value="Tartelette">Tartelette</option>
+      <option value="Verrine">Verrine</option>
+      <option value="Entremets">Entremets</option>
+      <option value="Mousse">Mousse</option>
+      <option value="Autre">Autre</option>
+    </select>
+    <input id="dessertProduits" type="number" min="0" placeholder="Produits">
+    <input id="dessertVentes" type="number" min="0" placeholder="Ventes">
+ <!--   <input id="dessertPhoto" type="file" accept="image/jpeg,image/png"> -->
+  </div>
+
+  <div class="form-row">
+    <button id="addDessert">+ Ajouter</button>
+    <button id="saveDayBtn" class="primary">Enregistrer</button>
+    <button id="refreshDay" class="secondary">Recharger</button>
+    <button id="recalcCumul" class="secondary">Recalculer</button>
+  </div>
+
+  <table id="dessertsTable">
+    <thead>
+      <tr><th>Nom</th><th>Type</th><th>Produits</th><th>Ventes</th><th>Taux %</th><th>Suppr / Undo</th></tr>
+    </thead>
+    <tbody id="dessertsTableBody"></tbody>
+  </table>
+
+  <div class="row">
+    <label>Total pertes (g): <input id="totalPerte" type="number" min="0" value="0"></label>
+    <div id="poidsPerteKg">0.000 kg</div>
+  </div>
+  <div id="saveMessage" class="save-msg"></div>
+</section>
+
+<!-- Bilan mensuel -->
+<section class="bilan">
+  <label>Mois: <input id="bilan_month" type="month"></label>
+  <button id="showBilan">Afficher bilan</button>
+  <button id="hideBilan" class="secondary">Masquer bilan</button>
+  <div id="bilanArea">
+    <canvas id="chart" height="180"></canvas>
+    <div id="bilanTable"></div>
+    <button id="exportChartPng" class="secondary">Exporter Graph PNG</button>
+  </div>
+</section>
+
+<!-- Menu 4 semaines -->
+<section class="menu">
+  <button id="generateMenu">Generer menus 4 semaines</button>
+  <button id="hideMenu" class="secondary">Masquer menu</button>
+  <div id="menuContainer"></div>
+  <div class="row">
+    <button id="exportMenuCsv" class="secondary">Exporter Menu CSV</button>
+    <button id="exportMenuImg" class="secondary">Exporter Menu Image</button>
+  </div>
+</section>
+
+<!-- Script -->
+<script src="app.js"></script>
+</body>
+</html>
